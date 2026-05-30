@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yapay Zeka Destekli İş Güvenliği Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #fdf0f3;
+    --dark: #f7e4e9;
+    --card: #ffffff;
+    --border: rgba(180,100,120,0.15);
+    --accent: #c97a8e;
+    --accent2: #b5546a;
+    --accent3: #a0785a;
+    --text: #3d2030;
+    --muted: #9a7080;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(253,240,243,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-btn {
+    background: var(--accent); color: #000; border: none;
+    padding: 0.55rem 1.3rem; border-radius: 8px;
+    font-family: var(--font-body); font-weight: 500; font-size: 0.9rem;
+    cursor: pointer; text-decoration: none; transition: opacity 0.2s;
+  }
+  .nav-btn:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 50%, rgba(201,122,142,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 80%, rgba(181,84,106,0.1) 0%, transparent 60%);
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+    max-width: 1200px; margin: 0 auto; width: 100%;
+    position: relative; z-index: 1;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(201,122,142,0.15); border: 1px solid rgba(201,122,142,0.35);
+    color: var(--accent); font-size: 0.78rem; font-weight: 500;
+    padding: 0.35rem 0.9rem; border-radius: 100px;
+    margin-bottom: 1.5rem; letter-spacing: 0.04em;
+  }
+  .badge::before { content: '●'; font-size: 0.5rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.4rem, 4vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+  h1 .highlight { color: var(--accent); }
+
+  .hero-desc {
+    color: var(--muted); font-size: 1.05rem;
+    margin-bottom: 2rem; max-width: 480px;
+  }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--accent); color: #000;
+    padding: 0.8rem 1.8rem; border-radius: 10px;
+    font-weight: 500; font-size: 0.95rem; text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(201,122,142,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,122,142,0.5); }
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.8rem 1.8rem; border-radius: 10px;
+    font-weight: 400; font-size: 0.95rem; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: rgba(180,100,120,0.4); background: rgba(201,122,142,0.06); }
+
+  /* HERO IMAGE AREA */
+  .hero-visual {
+    position: relative;
+    height: 460px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .hero-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  /* Placeholder görseli yoksa gösterilecek alan */
+  .hero-img-placeholder {
+    width: 100%; height: 100%;
+    background: var(--card);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem; color: var(--muted); font-size: 0.9rem;
+    text-align: center; padding: 2rem;
+  }
+  .hero-img-placeholder .cam-icon {
+    font-size: 3rem; opacity: 0.3;
+  }
+  /* Sahte kamera feed overlay efekti */
+  .camera-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 60%, rgba(245,158,11,0.05) 100%);
+    pointer-events: none;
+  }
+  .camera-overlay::before {
+    content: '● REC';
+    position: absolute; top: 14px; right: 14px;
+    color: var(--accent2); font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.1em; animation: pulse 1.5s infinite;
+  }
+  .camera-overlay::after {
+    content: 'CAM 01 — LIVE';
+    position: absolute; bottom: 14px; left: 14px;
+    color: rgba(255,255,255,0.5); font-size: 0.68rem; letter-spacing: 0.08em;
+  }
+  /* Algılama kutusu animasyonu */
+  .detection-box {
+    position: absolute;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    animation: detect 3s ease-in-out infinite;
+  }
+  .detection-box.box1 { top: 30%; left: 20%; width: 80px; height: 120px; }
+  .detection-box.box2 { top: 40%; right: 25%; width: 70px; height: 100px; border-color: #a0785a; animation-delay: 1s; }
+  .detection-label {
+    position: absolute; top: -22px; left: 0;
+    background: var(--accent); color: #000;
+    font-size: 0.6rem; font-weight: 700; padding: 2px 6px;
+    border-radius: 3px; white-space: nowrap;
+  }
+  .detection-label.green { background: #a0785a; }
+  @keyframes detect {
+    0%,100% { opacity:0.9; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.02); }
+  }
+  .risk-badge-hero {
+    position: absolute; bottom: 14px; right: 14px;
+    background: rgba(181,84,106,0.15); border: 1px solid var(--accent2);
+    color: var(--accent2); font-size: 0.65rem; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px; letter-spacing: 0.06em;
+  }
+
+  /* STATS */
+  .stats-bar {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 4rem;
+  }
+  .stats-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 2rem; text-align: center;
+  }
+  .stat-num {
+    font-family: var(--font-head); font-size: 2rem; font-weight: 800;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-label { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; }
+  .section-inner { max-width: 1200px; margin: 0 auto; }
+  .section-tag {
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 0.1em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 0.8rem;
+  }
+  h2 {
+    font-family: var(--font-head); font-size: clamp(1.8rem, 3vw, 2.6rem);
+    font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1rem;
+    line-height: 1.15;
+  }
+  .section-sub { color: var(--muted); max-width: 540px; margin-bottom: 3rem; }
+
+  /* FEATURES */
+  #ozellikler { background: var(--dark); }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.8rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .feature-card:hover { border-color: rgba(201,122,142,0.4); transform: translateY(-4px); }
+  .feature-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(201,122,142,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1rem;
+  }
+  .feature-card h3 {
+    font-family: var(--font-head); font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.5rem; letter-spacing: -0.01em;
+  }
+  .feature-card p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; }
+
+  /* SCREENSHOTS */
+  #ekranlar { background: var(--black); }
+  .screens-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.5rem; align-items: start;
+  }
+  @media (max-width: 900px) {
+    #ekranlar .section-inner > div[style] { grid-template-columns: 1fr 1fr !important; }
+  }
+  @media (max-width: 600px) {
+    #ekranlar .section-inner > div[style] { grid-template-columns: 1fr !important; }
+  }
+  .screen-card {
+    border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+  .screen-card img { width: 100%; display: block; }
+  .screen-placeholder {
+    height: 220px;
+    background: var(--card);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.6rem; color: var(--muted); font-size: 0.82rem;
+  }
+  .screen-placeholder .icon { font-size: 2rem; opacity: 0.3; }
+  .screen-info { padding: 1rem 1.2rem; }
+  .screen-info h4 {
+    font-family: var(--font-head); font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .screen-info p { color: var(--muted); font-size: 0.82rem; }
+  .screen-card.tall .screen-placeholder { height: 460px; }
+
+  /* TECH STACK */
+  #teknolojiler { background: var(--dark); }
+  .tech-grid {
+    display: flex; flex-wrap: wrap; gap: 0.8rem;
+  }
+  .tech-pill {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 100px; padding: 0.5rem 1.2rem;
+    font-size: 0.85rem; font-weight: 500; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tech-pill span { color: var(--accent); }
+
+  /* RISK */
+  .risk-section { background: var(--black); }
+  .risk-cards {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .risk-card {
+    border-radius: 12px; padding: 1.2rem;
+    text-align: center; border: 1px solid;
+  }
+  .risk-card .level { font-family: var(--font-head); font-weight: 800; font-size: 0.85rem; letter-spacing: 0.06em; margin-bottom: 0.3rem; }
+  .risk-card .desc { font-size: 0.8rem; }
+  .r-normal { background: rgba(160,120,90,0.08); border-color: rgba(160,120,90,0.25); }
+  .r-normal .level { color: #a0785a; }
+  .r-dusuk { background: rgba(180,140,160,0.1); border-color: rgba(180,140,160,0.3); }
+  .r-dusuk .level { color: #9a7080; }
+  .r-orta { background: rgba(201,122,142,0.1); border-color: rgba(201,122,142,0.3); }
+  .r-orta .level { color: var(--accent); }
+  .r-kritik { background: rgba(181,84,106,0.1); border-color: rgba(181,84,106,0.35); }
+  .r-kritik .level { color: var(--accent2); }
+  .r-kritik .desc { color: rgba(181,84,106,0.8); }
+
+  /* CTA */
+  .cta-section {
+    background: var(--dark);
+    border-top: 1px solid var(--border);
+  }
+  .cta-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center;
+  }
+  .cta-text h2 { font-size: clamp(1.8rem, 2.5vw, 2.4rem); }
+  .cta-text p { color: var(--muted); margin-top: 0.8rem; }
+  .cta-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 2rem;
+  }
+  .cta-box h3 {
+    font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 1rem;
+  }
+  .info-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+  .info-row:last-of-type { border-bottom: none; }
+  .info-row .label { color: var(--muted); }
+  .info-row .val { font-weight: 500; }
+  .cta-link {
+    display: block; margin-top: 1.2rem;
+    background: var(--accent); color: #000;
+    text-align: center; padding: 0.85rem;
+    border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+    text-decoration: none; transition: opacity 0.2s;
+  }
+  .cta-link:hover { opacity: 0.85; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    padding: 2rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 100%;
+  }
+  footer .logo { font-family: var(--font-head); font-weight: 800; font-size: 1rem; }
+  footer .logo span { color: var(--accent); }
+  footer p { color: var(--muted); font-size: 0.82rem; }
+  footer .made-by { color: var(--muted); font-size: 0.82rem; text-align: right; }
+  footer .made-by strong { color: var(--text); font-weight: 500; }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .hero-visual { height: 300px; }
+    section { padding: 4rem 1.5rem; }
+    .stats-bar { padding: 1.5rem; }
+    .stats-inner { grid-template-columns: repeat(2,1fr); }
+    .features-grid { grid-template-columns: 1fr; }
+    .screens-layout { grid-template-columns: 1fr; }
+    .risk-cards { grid-template-columns: repeat(2,1fr); }
+    .cta-inner { grid-template-columns: 1fr; gap: 2rem; }
+    footer { flex-direction: column; gap: 0.8rem; text-align: center; padding: 1.5rem; }
+    footer .made-by { text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">YZ İş <span>Güvenliği</span></a>
+  <ul class="nav-links">
+    <li><a href="#ozellikler">Özellikler</a></li>
+    <li><a href="#ekranlar">Ekranlar</a></li>
+    <li><a href="#teknolojiler">Teknolojiler</a></li>
+    <li><a href="#iletisim">İletişim</a></li>
+  </ul>
+  <a href="https://headsman-shaky-musket.ngrok-free.dev" target="_blank" class="nav-btn">Canlı Demo →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="anasayfa">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="badge">Bitirme Projesi — DEÜ YBS 2024</div>
+      <h1>Yapay Zeka Destekli<br><span class="highlight">İş Güvenliği</span><br>Uygulaması</h1>
+      <p class="hero-desc">
+        Üretim tesislerinde kamera görüntüsü üzerinden gerçek zamanlı tehlike tespiti.
+        Baret, yelek, düşme, zemin anomalisi ve yetkisiz giriş ihlallerini anında algılar.
+      </p>
+      <div class="hero-actions">
+        <a href="https://headsman-shaky-musket.ngrok-free.dev" target="_blank" class="btn-primary">Canlı Demo Aç</a>
+        <a href="#ozellikler" class="btn-outline">Özellikleri Gör</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <!--
+        FOTOĞRAF EKLEMEK İÇİN:
+        Bu <div class="hero-img-placeholder"> bloğunu silip yerine:
+        <img src="ekran-goruntunuz.jpg" class="hero-img" alt="Uygulama ekranı">
+        yazmanız yeterli!
+      -->
+      <div class="hero-img-placeholder">
+        <div class="cam-icon">📷</div>
+        <strong style="color: var(--text); font-size:0.85rem;">Buraya ekran görüntünüzü ekleyin</strong>
+        <span style="font-size:0.78rem;">src="ekran-goruntunuz.jpg" olarak değiştirin</span>
+      </div>
+      <div class="camera-overlay"></div>
+      <div class="detection-box box1">
+        <div class="detection-label">BARET YOK 0.94</div>
+      </div>
+      <div class="detection-box box2">
+        <div class="detection-label green">YETKİLİ 0.87</div>
+      </div>
+      <div class="risk-badge-hero">⚠ KRİTİK RİSK</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div>
+      <div class="stat-num">4</div>
+      <div class="stat-label">Tehlike Türü Tespiti</div>
+    </div>
+    <div>
+      <div class="stat-num">YOLOv8</div>
+      <div class="stat-label">Nesne Tespiti Modeli</div>
+    </div>
+    <div>
+      <div class="stat-num">≤1s</div>
+      <div class="stat-label">Bildirim Gecikme Süresi</div>
+    </div>
+    <div>
+      <div class="stat-num">7/24</div>
+      <div class="stat-label">Gerçek Zamanlı İzleme</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="ozellikler">
+  <div class="section-inner">
+    <div class="section-tag">Özellikler</div>
+    <h2>Neler Yapıyor?</h2>
+    <p class="section-sub">Yapay zeka modelleri ve anlık bildirim sistemiyle üretim tesislerinde iş güvenliğini otomatikleştirir.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🪖</div>
+        <h3>KKD İhlal Tespiti</h3>
+        <p>YOLOv8 ile baret ve yelek kontrolü. İhlal durumunda çalışanı anlık olarak işaretler.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🫳</div>
+        <h3>Düşme Algılama</h3>
+        <p>Pose estimation (iskelet analizi) ile anormal vücut pozisyonları tespit edilerek düşme vakası algılanır.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚠️</div>
+        <h3>Zemin Anomalisi</h3>
+        <p>Zemin üzerindeki döküntü, ıslaklık veya engelleri tespit ederek kayma/düşme riskini önceden bildirir.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚫</div>
+        <h3>Yetkisiz Giriş</h3>
+        <p>Yüz tanıma (face_recognition) ile kimlik doğrulama. Yetkisiz kişi girişinde anında uyarı.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📲</div>
+        <h3>Anlık Bildirim</h3>
+        <p>İhlal tespitinde e-posta ve Telegram Bot üzerinden saniyeler içinde bildirim gönderir.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Risk Skoru</h3>
+        <p>Her sahne için dinamik risk skoru hesaplar: NORMAL → DÜŞÜK → ORTA → KRİTİK seviyelerinde sınıflandırır.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENSHOTS -->
+<section id="ekranlar">
+  <div class="section-inner">
+    <div class="section-tag">Arayüz</div>
+    <h2>Uygulama Ekranları</h2>
+    <p class="section-sub">Streamlit tabanlı web arayüzü ile canlı kamera takibi ve ihlal geçmişi.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">🖥️</div>
+          <strong style="color:var(--text); font-size:0.82rem;">Ana Dashboard</strong>
+          <span>src="ekran1.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>Ana Dashboard</h4>
+          <p>Canlı kamera görüntüsü ve risk skoru</p>
+        </div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">🪖</div>
+          <strong style="color:var(--text); font-size:0.82rem;">KKD Tespiti</strong>
+          <span>src="ekran2.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>KKD İhlal Tespiti</h4>
+          <p>Baret ve yelek kontrolü, YOLOv8</p>
+        </div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">🫳</div>
+          <strong style="color:var(--text); font-size:0.82rem;">Düşme Algılama</strong>
+          <span>src="ekran3.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>Düşme Algılama</h4>
+          <p>Pose estimation ile iskelet analizi</p>
+        </div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">🔔</div>
+          <strong style="color:var(--text); font-size:0.82rem;">Telegram Bildirimi</strong>
+          <span>src="ekran4.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>Anlık Bildirim</h4>
+          <p>Telegram ve e-posta ihlal uyarısı</p>
+        </div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">📋</div>
+          <strong style="color:var(--text); font-size:0.82rem;">İhlal Geçmişi</strong>
+          <span>src="ekran5.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>İhlal Geçmişi</h4>
+          <p>PostgreSQL kayıtları ve tarih filtresi</p>
+        </div>
+      </div>
+
+      <div class="screen-card">
+        <div class="screen-placeholder">
+          <div class="icon">📊</div>
+          <strong style="color:var(--text); font-size:0.82rem;">Analitik / Grafik</strong>
+          <span>src="ekran6.jpg"</span>
+        </div>
+        <div class="screen-info">
+          <h4>Analitik Raporlar</h4>
+          <p>İhlal istatistikleri ve risk grafikleri</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- RISK SKORU -->
+<section class="risk-section" id="risk">
+  <div class="section-inner">
+    <div class="section-tag">Risk Sistemi</div>
+    <h2>Risk Skoru Seviyeleri</h2>
+    <p class="section-sub" style="margin-bottom: 2rem;">Tespit edilen ihlallere göre sahne riski dinamik olarak hesaplanır.</p>
+    <div class="risk-cards">
+      <div class="risk-card r-normal">
+        <div class="level">NORMAL</div>
+        <div class="desc" style="color:rgba(160,120,90,0.8);">İhlal tespit edilmedi. Tesis güvenli.</div>
+      </div>
+      <div class="risk-card r-dusuk">
+        <div class="level">DÜŞÜK</div>
+        <div class="desc" style="color:rgba(154,112,128,0.8);">Hafif ihlal. Takip ve uyarı başlatıldı.</div>
+      </div>
+      <div class="risk-card r-orta">
+        <div class="level">ORTA</div>
+        <div class="desc" style="color:rgba(201,122,142,0.8);">Ciddi ihlal. E-posta bildirimi gönderildi.</div>
+      </div>
+      <div class="risk-card r-kritik">
+        <div class="level">⚠ KRİTİK</div>
+        <div class="desc">Acil durum. Telegram + e-posta anlık bildirim.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEKNOLOJILER -->
+<section id="teknolojiler">
+  <div class="section-inner">
+    <div class="section-tag">Teknoloji Yığını</div>
+    <h2>Kullanılan Teknolojiler</h2>
+    <p class="section-sub">Modern yapay zeka ve veri yönetimi araçlarıyla inşa edildi.</p>
+    <div class="tech-grid">
+      <div class="tech-pill"><span>🐍</span> Python</div>
+      <div class="tech-pill"><span>🤖</span> YOLOv8</div>
+      <div class="tech-pill"><span>👁️</span> OpenCV</div>
+      <div class="tech-pill"><span>🌐</span> Streamlit</div>
+      <div class="tech-pill"><span>🗄️</span> PostgreSQL</div>
+      <div class="tech-pill"><span>📨</span> Telegram Bot API</div>
+      <div class="tech-pill"><span>🧑</span> face_recognition</div>
+      <div class="tech-pill"><span>🏃</span> ByteTrack</div>
+      <div class="tech-pill"><span>🔗</span> ngrok</div>
+      <div class="tech-pill"><span>🦴</span> Pose Estimation</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="iletisim">
+  <div class="cta-inner section-inner">
+    <div class="cta-text">
+      <div class="section-tag">Canlı Demo</div>
+      <h2>Projeyi Canlı Deneyin</h2>
+      <p>Streamlit arayüzü üzerinden sistemin gerçek zamanlı çalışmasını gözlemleyin. ngrok ile uzaktan erişim destekli.</p>
+    </div>
+    <div class="cta-box">
+      <h3>Proje Bilgileri</h3>
+      <div class="info-row">
+        <span class="label">Yapımcı</span>
+        <span class="val">Nilay Aktan</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Üniversite</span>
+        <span class="val">Dokuz Eylül Üniversitesi</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Bölüm</span>
+        <span class="val">Yönetim Bilişim Sistemleri</span>
+      </div>
+      <div class="info-row">
+        <span class="label">Tür</span>
+        <span class="val">Bitirme Projesi</span>
+      </div>
+      <a href="https://headsman-shaky-musket.ngrok-free.dev" target="_blank" class="cta-link">
+        🚀 Canlı Demo'yu Aç
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">YZ İş <span>Güvenliği</span> Sistemi</div>
+  <p>Yapay Zeka Destekli İş Güvenliği Sistemi</p>
+  <div class="made-by">
+    Hazırlayan: <strong>Nilay Aktan</strong><br>
+    <span>DEÜ Yönetim Bilişim Sistemleri</span>
+  </div>
+</footer>
+
+</body>
+</html>
